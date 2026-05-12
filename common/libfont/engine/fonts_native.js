@@ -35,6 +35,13 @@
 window['AscFonts'] = window['AscFonts'] || {};
 var AscFonts = window['AscFonts'];
 
+// stub：x2t 的 V8 环境里 onLoadModule 由 native binding 注入，
+// 但 sdkjs 源码版本与镜像 x2t 的 ABI 不匹配，导致这个函数在 JS 层未定义。
+// 文件底部会调用它，不打 stub 会抛 TypeError -> CONVERT_CORRUPTED (-86) -> 保存失败。
+if (typeof AscFonts.onLoadModule !== 'function') {
+	AscFonts.onLoadModule = function() {};
+}
+
 var g_native_engine = null;
 
 function CReturnObject()
