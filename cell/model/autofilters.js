@@ -1049,6 +1049,15 @@
 			},
 
 			applyAutoFilter: function (autoFiltersObject, ar, tryConvertFilter) {
+				// stress-test patch: 个人筛选模式 — 整个 transaction 不广播给协同者
+				// 由 web-apps 初始化时根据后端 customization.features.personalFilterOnly 设置开关
+				var isPersonal = !!(window['AscCommon'] && window['AscCommon'].g_bPersonalFilterOnly);
+				var oldHistoryLocalChange;
+				if (isPersonal) {
+					oldHistoryLocalChange = History.LocalChange;
+					History.LocalChange = true;
+				}
+				try {
 				var worksheet = this.worksheet;
 				var bUndoChanges = worksheet.workbook.bUndoChanges;
 				var bRedoChanges = worksheet.workbook.bRedoChanges;
@@ -1269,6 +1278,12 @@
 					nOpenRowsCount: nOpenRowsCount,
 					nAllRowsCount: nAllRowsCount
 				};
+				} finally {
+					// stress-test patch: 恢复 History.LocalChange,避免污染后续操作
+					if (isPersonal) {
+						History.LocalChange = oldHistoryLocalChange;
+					}
+				}
 			},
 
 			_tryConvertCustomFilter: function (autoFiltersObject, filterRange) {
